@@ -152,8 +152,9 @@ Betik otomatik olarak:
 - Konutta çamaşır, bulaşık ve fırın/ocak müstakil linyeleri unutulmuşsa kendisi ekler ve uyarı yazar.
 - Çekirdeği krokiden okur; yoksa şematik üretir. Panolar kapı, merdiven, asansör ve şaft önüne konmaz; hatlar asansör kuyusundan geçirilmez.
 - Temel topraklama planını bodrum olmasa da üretir; zemin girişe `ASP`, `MP`, `TT/TV` ve dış diafon panelini yerleştirir.
-- Kablo ve kesicileri `Ib ≤ In ≤ Iz` ile seçer; I"k3, I"k1min, Lmax ve TT/TN dolaylı dokunma değerlerini hesaplar.
-- EİTY Madde 22 (`> 5 kW` talep gücünde 3 faz daire), Madde 57 (daire sayısına göre bina eşzamanlılık katsayısı), `R-S-T` faz dengesi, gerilim düşümü (`%e ≤ 1,5%` daire, `≤ 3,0%` motor) otomatik kesit büyütme ve temel topraklama (`R_t ≤ 5,0 Ω`) hesaplarını yapar.
+- Kablo ve kesicileri `Ib ≤ In ≤ Iz` ile seçer, EİTY Çizelge-13 ve 16 A priz sınırını aşmaz, kolon kesicisini en az `10 kA` alır; I"k3, I"k1min, Lmax ve TT/TN dolaylı dokunma değerlerini hesaplar.
+- Konutta oda başına asgari priz sayısını (Md. 52/c-viii) sağlar; kullanıcı daha az isterse yükseltip not yazar.
+- EİTY Madde 22 (`> 5 kW` talep gücünde 3 faz daire), Madde 57 (daire en az `3 kW`, işyerinde aydınlatma `%100` ve prizin ilk 10 kVA'sı `%100`, kalanı `%50`; daire sayısına göre bina eşzamanlılık katsayısı), `R-S-T` faz dengesi, gerilim düşümü (`%e ≤ 1,5%` daire, `≤ 3,0%` motor) otomatik kesit büyütme ve temel topraklama (`R_t ≤ 5,0 Ω`) hesaplarını yapar.
 
 ## 3. AutoCAD R2018 DXF Üretimi
 
@@ -187,7 +188,7 @@ Hızlı deneme için `--sadece-denetim` ekle (PNG/PDF üretmez). Bir madde kalı
 1. Konsolda **`26/26 GEÇTİ`** gör. Denetim, sembol yerlerini ve hat boylarını hesap dosyasından değil **DXF'in kendisinden** okur:
    - **Dosya ve pafta:** DXF bütünlüğü, gerçek 1:50, yazı boyu, yazı çakışması ve taşması, zorunlu paftalar
    - **Çizim:** kapı/pencere/merdiven önü, anahtar ve zilin kapı kolu tarafında olması, ıslak hacim, pano yerleri, her sembolün şafta kadar kesintisiz bağlı olması, sembol çakışması ve etiketler, asansör kuyusu, her daireye ayrı kolon ve sayaç
-   - **Hesap:** çizilen boyla `%e`, sorti/kesit/müstakil linye, `Ib ≤ In ≤ Iz`, faz sayısı ve denge, KAKŞ, kısa devre, `Rt ≤ 5 Ω`, çizilen armatürle aydınlık hedefi
+   - **Hesap:** çizilen boyla `%e`, sorti/kesit/priz sayısı/müstakil linye, `Ib ≤ In ≤ Iz` ve Çizelge-13, talep gücü, faz sayısı ve denge, KAKŞ, kısa devre, `Rt ≤ 5 Ω`, çizilen armatürle aydınlık hedefi
    - **Ek sistemler:** dört köşede kamera ve hattı, yangın paneli/siren/buton/dedektör, kolon şemalarında kutuların doğru katta olması ve hatların ulaşması, asansör tesisatı, malzeme listesinin çizimle aynı olması
    - **`26/26` projenin onaya hazır olduğunu göstermez.** Konsoldaki "Elle doğrulanacaklar" listesini kullanıcıya aynen ilet.
 2. `cikti/onizleme/pafta_1.png` .. `pafta_N.png` görsellerini **tek tek açıp kontrol et**:

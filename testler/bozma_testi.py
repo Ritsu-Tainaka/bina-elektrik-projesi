@@ -92,7 +92,16 @@ LSEKLI={m_exit_disari,m_kam_bosluk,m_serit_disari,m_pano_asansor}
 def m_dt_uzak(d,p,m): e=ins(d,'PANO_TALI',birim='Birim A')[0]; tasi(e,-600 if e.dxf.insert.x-ZK(m)['orijin'][0]>650 else 600,0)
 def m_yazi_komsu(d,p,m):  # bulaşık makinesi yazısı komşu odaya kayarsa cihaz yanlış odada sanılır
     t=[t for t in d.modelspace().query('TEXT') if 'Bulaşık' in t.dxf.text and t.dxf.text.startswith('L')][0]; t.dxf.align_point=(t.dxf.align_point.x-420,t.dxf.align_point.y); t.dxf.insert=(t.dxf.insert.x-420,t.dxf.insert.y)
-YENI=[(m_dt_uzak,8),(m_yazi_komsu,10),(m_exit_disari,10),(m_kam_bosluk,21),(m_serit_disari,10),(m_pano_asansor,8),(m_lamba_guc,20),(m_lamba_sil,20),(m_lux,20),(m_kam_sil,21),(m_kam_ters,21),(m_kam_hat,21),(m_nvr,21),(m_yap,22),(m_siren,22),(m_ded,22),(m_isi,22),(m_dusey,23),(m_ap_zemin,23),(m_kolon_kisa,23),(m_dt_kat,23),(m_zak,23),(m_intercom,24),(m_ap_plan,24),(m_ap_sinyal,24),(m_malzeme,25),(m_malz_satir,25),(m_vaziyet,26),(m_vaziyet_yok,26)]
+# EİTY sınırları: kolon kesicisi 10 kA, asgari priz, Çizelge-13 ve 16 A priz, talep gücü
+def m_icn_kolon(d,p,m): p['hesap_ozeti']['kisa_devre']['icn_asp_ka']=6
+def m_priz_az(d,p,m):
+    e=[e for e in ins(d,'PRIZ_TOPRAKLI',oda='mutfak') if K.bilgi(e).get('birim')==p['kat_planlari'][0]['birimler'][0]['birim_adi']]
+    for q in e[1:]: sil(d,q)
+def m_priz20(d,p,m): next(l for l in L_hepsi(p) if l['cihaz']=='firin').update(kesit=4,sigorta=20)
+def L_hepsi(p): return next(iter(p['sablon_tesisatlari'].values()))['linyeler']
+def m_ciz13(d,p,m): p['daireler'][0].update(ana_sigorta_a=40,kolon_kesit=4,kolon_iz_a=99)
+def m_talep(d,p,m): next(iter(p['sablon_tesisatlari'].values()))['hesap']['talep_w']=2000
+YENI=[(m_icn_kolon,18),(m_priz_az,14),(m_priz20,15),(m_ciz13,15),(m_talep,16),(m_dt_uzak,8),(m_yazi_komsu,10),(m_exit_disari,10),(m_kam_bosluk,21),(m_serit_disari,10),(m_pano_asansor,8),(m_lamba_guc,20),(m_lamba_sil,20),(m_lux,20),(m_kam_sil,21),(m_kam_ters,21),(m_kam_hat,21),(m_nvr,21),(m_yap,22),(m_siren,22),(m_ded,22),(m_isi,22),(m_dusey,23),(m_ap_zemin,23),(m_kolon_kisa,23),(m_dt_kat,23),(m_zak,23),(m_intercom,24),(m_ap_plan,24),(m_ap_sinyal,24),(m_malzeme,25),(m_malz_satir,25),(m_vaziyet,26),(m_vaziyet_yok,26)]
 T=[(m_dugme,5),(m_mentese,6),(m_priz_banyo,7),(m_hat_sil,9),(m_kolon_sil,12),(m_sayac,12),(m_ayni_hat,12),(m_uzun_hat,13),(m_kuyu,11),(m_zayif,9),(m_olcek,2),(m_yazi,3),(m_yazi_cakis,4),(m_asp,5),(m_asp,8),(m_dt_etiket,10),(m_cakis,10),(m_serit,19),(m_cubuk,19),(m_ayd15,14),(m_sorti,14),(m_firin,14),(m_anakablo,15),(m_kaks,17),(m_kaks_ana,17),(m_icn,18),(m_ik1,18),(m_faz,16),(m_denge,16),(m_hidrofor,15),(m_pafta,26),(m_merdiven,5)]+YENI
 def bir(i):
     f,no=T[i]; Y=B if f in LSEKLI else A; d=ezdxf.readfile(Y+'proje.dxf'); p=json.load(open(Y+'plan.json')); m=json.load(open(Y+'proje_paftalar.json'))

@@ -58,9 +58,9 @@ Aşağıdakiler gerçek çıktıdır: yalnızca *"3+1, 2 banyo, 4 kat, katta 2 d
 [GEÇTİ] 11 Asansör kuyusundan başka hat geçmiyor -> uygun
 [GEÇTİ] 12 Her daireye ayrı kolon ve sayaç -> 10 kolon, 10 sayaç
 [GEÇTİ] 13 Gerilim düşümü, çizilen boyla (≤%1,5; motor ≤%3) -> en yüksek D6 L9: %1.402
-[GEÇTİ] 14 Sorti sınırı, asgari kesit, 3 müstakil linye (Md. 52) -> aydınlatma ≤9 / priz ≤7; linye ≥2,5 mm²
-[GEÇTİ] 15 Kablo ve kesici uyumu (Ib ≤ In ≤ Iz) -> tüm linye ve kolonlar
-[GEÇTİ] 16 Faz sayısı (Md. 22) ve denge -> dengesizlik %9.19
+[GEÇTİ] 14 Sorti sınırı, asgari kesit ve priz, 3 müstakil linye (Md. 52) -> aydınlatma ≤9 / priz ≤7; linye ≥2,5 mm²
+[GEÇTİ] 15 Kablo ve kesici uyumu (Ib ≤ In ≤ Iz, Çizelge-13) -> tüm linye ve kolonlar
+[GEÇTİ] 16 Talep gücü (Md. 57), faz sayısı (Md. 22) ve denge -> dengesizlik %9.19
 [GEÇTİ] 17 Kaçak akım koruma (300 mA / 30 mA, In uyumu) -> 4×80A 300mA S tipi
 [GEÇTİ] 18 Kısa devre ve dolaylı dokunma -> I"k3 6.68 kA, en küçük Ik1 299 A (varsayım şebeke)
 [GEÇTİ] 19 Temel topraklama çizildi, Rt ≤ 5 Ω -> çizimden Rt = 2.47 Ω
@@ -177,8 +177,8 @@ Hepsi `cikti/` klasörüne yazılır:
 ## Testler
 
 ```bash
-testler/hepsi.sh --sadece-denetim       # 41 örnek binayı üretir ve denetler
-python3 testler/bozma_testi.py          # bilerek bozulan 61 örneği denetim yakalıyor mu (önce hepsi.sh çalışmalı)
+testler/hepsi.sh --sadece-denetim       # 42 örnek binayı üretir ve denetler
+python3 testler/bozma_testi.py          # bilerek bozulan 66 örneği denetim yakalıyor mu (önce hepsi.sh çalışmalı)
 python3 testler/foto_testi.py           # yamuk fotoğraf doğru düzeltiliyor mu
 python3 testler/tasarim_tara.py 0 4     # tasarlanan 180 planın ilk çeyreği (sırayla 0, 1, 2, 3)
 python3 testler/istek_testi.py          # verilen m² ve yerleşim istekleri planda tutuyor mu
@@ -188,7 +188,8 @@ python3 testler/istek_testi.py          # verilen m² ve yerleşim istekleri pla
 
 - **Üretmediği belgeler:** imza, SMM belgesi, dilekçe, onaylı mimari proje, enerji müsaadesi ve kurum formları. Son paftadaki kontrol listesi bunların kimden alınacağını yazar.
 - **Varsayımlar:** trafo ve şebeke bilgisi verilmezse kısa devre hesabı, parsel ölçüsü verilmezse vaziyet planı varsayımla yapılır ve paftada "VARSAYIM" yazar.
-- **Teyit edilmesi gerekenler:** aydınlatma verim tablosu, kablo akım tablolarının bir kısmı ve asansör standartlarının ayrıntıları. Hangileri olduğu [yönetmelik notlarında](bina-elektrik-projesi/references/yonetmelik_ve_hesap_esaslari.md) işaretlidir.
+- **Resmî metinden teyit edilenler:** sorti sınırı, kesitler, priz sayısı ve akımı, kesici değerleri, daire talep gücü, gerilim düşümü, duy ve buat kuralları, yangın ihbar sınırları. Madde numarası ve Resmî Gazete bağlantısı [yönetmelik notlarında](bina-elektrik-projesi/references/yonetmelik_ve_hesap_esaslari.md#resmî-metinden-teyit-edilen-sınırlar).
+- **Hâlâ mühendisin teyit etmesi gerekenler:** aydınlatma verim tablosu, kablo akım tablolarının bir kısmı, TS HD 60364'ün 32 A priz maddesinin Türkçe metni ve asansör standartlarının ayrıntıları.
 - **Kat planı tasarımı:** imar durumu, emsal, yangın kaçışı ve engelli erişimi hesaplanmaz. Katlar farklıysa banyo ve mutfaklar alt alta gelmeyebilir.
 - Yapay zekâ ile üretilmiş üç krokiyle denendi: düz çizim, defter sayfasına el çizimi ve katlanmış mimari pafta fotoğrafı görünümünde. Gerçek bir telefon fotoğrafıyla henüz denenmedi.
 

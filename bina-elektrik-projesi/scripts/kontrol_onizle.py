@@ -41,6 +41,10 @@ RCD_STANDART = (25, 40, 63, 80, 100, 125)
 # Denetimin kendi tablosu (TS HD 60364-5-52, PVC/Cu, B1, 2 yüklü iletken)
 DEDEKTORLU = {"salon", "oturma", "ebeveyn_yatak", "yatak", "antre", "koridor", "dukkan"}  # duman; mutfakta ısı
 IZ_LINYE = {1.5: 17.5, 2.5: 24, 4: 32, 6: 41, 10: 57}
+# EİTY Çizelge-13: kesite göre en büyük kesici (A). 1. grup boru içi tek damarlı (linye), 2. grup çok damarlı kablo (kolon)
+CIZ13_LINYE = {1.5: 16, 2.5: 20, 4: 25, 6: 35, 10: 50, 16: 63, 25: 80}
+CIZ13_KABLO = {4: 35, 6: 50, 10: 63, 16: 80, 25: 100, 35: 125, 50: 160, 70: 224, 95: 250, 120: 300}
+PRIZ_ANMA_A = 16
 
 Kutu = Tuple[float, float, float, float]
 
@@ -471,7 +475,19 @@ def denetim_yap(doc, plan: dict, meta: dict) -> List[dict]:
     for l in ho["mp_linyeler"]:
         if l["kesit"] < 2.5 or (l["tur"] in ("ayd", "acil") and l["sorti"] > 9):
             h.append(f"MP {l['linye']}: {l['sorti']} sorti, {l['kesit']} mm²")
-    ekle("Sorti sınırı, asgari kesit, 3 müstakil linye (Md. 52)", h, "aydınlatma ≤9 / priz ≤7; linye ≥2,5 mm²")
+    for p in tur("kuvvetli"):  # Md. 52/c-viii: çizilen genel priz sayısı
+        for b in kat_map[p.meta["kat_id"]]["birimler"]:
+            st = plan["sablon_tesisatlari"][b["sablon_id"]]
+            if st["bolum_turu"] != "konut":
+                continue
+            for o in b["odalar"]:
+                x0, y0, x1, y1 = o["kutu"]
+                m2 = (x1 - x0) * (y1 - y0) / 1e4
+                az = 2 if o["tip"] == "mutfak" or (o["tip"] == "salon" and m2 > 20.0) else 1 if o["tip"] in ("salon", "oturma", "ebeveyn_yatak", "yatak", "banyo") else 0
+                n = sum(1 for s in p.semboller if s["blok"] in ("PRIZ_TOPRAKLI", "PRIZ_ETANS") and s.get("oda") == o["id"] and s.get("birim") == b["birim_adi"])
+                if n < az:
+                    h.append(f"{b['birim_adi']} {o['ad']}: {n} priz, en az {az}")
+    ekle("Sorti sınırı, asgari kesit ve priz, 3 müstakil linye (Md. 52)", h, "aydınlatma ≤9 / priz ≤7; linye ≥2,5 mm²")
 
     # Ib ≤ In ≤ Iz
     h = []
@@ -483,8 +499,13 @@ def denetim_yap(doc, plan: dict, meta: dict) -> List[dict]:
     for sid, st in plan["sablon_tesisatlari"].items():
         for l in st["linyeler"]:
             uclu(f"{sid} {l['linye']}", l["guc_w"] / 230.0, l["sigorta"], IZ_LINYE.get(l["kesit"], 0))
+            en_cok = min(CIZ13_LINYE.get(l["kesit"], 0), PRIZ_ANMA_A if l["tur"] != "aydinlatma" else 999)
+            if l["sigorta"] > en_cok:
+                h.append(f"{sid} {l['linye']}: {l['sigorta']} A kesici, {l['kesit']} mm² ve 16 A priz için en çok {en_cok} A")
     for d in plan["daireler"]:
         uclu(f"{d['kod']} kolonu", d["akim_a"], d["ana_sigorta_a"], d["kolon_iz_a"])
+        if d["ana_sigorta_a"] > CIZ13_KABLO.get(d["kolon_kesit"], 0):
+            h.append(f"{d['kod']} kolonu: {d['kolon_kesit']} mm² için {d['ana_sigorta_a']} A Çizelge-13'ü aşıyor")
     uclu("ana besleme", ho["asp_akim_a"], ho["asp_ana_kesici_a"], ho["ana_kablo_iz_a"])
     uclu("MP kolonu", ho["mp"]["akim_a"], ho["mp"]["ana_sigorta_a"], ho["mp"]["iz_a"])
     for l in ho["mp_linyeler"]:
@@ -495,13 +516,20 @@ def denetim_yap(doc, plan: dict, meta: dict) -> List[dict]:
         l = next((q for q in ho["mp_linyeler"] if q["linye"] == ho["hidrofor"]["linye"]), None)
         if not l or (l["kesit"], l["sigorta"]) != (ho["hidrofor"]["kesit"], ho["hidrofor"]["sigorta_a"]):
             h.append("hidrofor: cetvel ile hesap farklı")
-    ekle("Kablo ve kesici uyumu (Ib ≤ In ≤ Iz)", h, "tüm linye ve kolonlar")
+    ekle("Kablo ve kesici uyumu (Ib ≤ In ≤ Iz, Çizelge-13)", h, "tüm linye ve kolonlar")
 
     # Faz
-    h = [f"{d['kod']} {d['talep_w']:.0f} W tek faz" for d in plan["daireler"] if d["talep_w"] > 5000 and d["faz_sayisi"] != 3]
+    h = []
+    for sid, st in plan["sablon_tesisatlari"].items():  # Md. 57/a.2: talep gücü linyelerden yeniden
+        t = {k: sum(l["guc_w"] for l in st["linyeler"] if l["tur"] == k) for k in ("aydinlatma", "priz", "ozel")}
+        pk = sum(l["guc_w"] for l in st["linyeler"])
+        olmali = 0.6 * min(pk, 8e3) + 0.4 * max(0.0, pk - 8e3) if st["bolum_turu"] == "konut" else t["aydinlatma"] + t["ozel"] + min(t["priz"], 1e4) + 0.5 * max(0.0, t["priz"] - 1e4)
+        if st["hesap"]["talep_w"] < max(3e3, olmali) - 1.0:
+            h.append(f"{sid}: talep {st['hesap']['talep_w']:.0f} W, en az {max(3e3, olmali):.0f} W olmalı")
+    h += [f"{d['kod']} {d['talep_w']:.0f} W tek faz" for d in plan["daireler"] if d["talep_w"] > 5000 and d["faz_sayisi"] != 3]
     if ho["asp_faz_dengesizlik_yuzde"] > 20.0 and ho["toplam_bagimsiz_bolum"] > 3:
         h.append(f"dengesizlik %{ho['asp_faz_dengesizlik_yuzde']}")
-    ekle("Faz sayısı (Md. 22) ve denge", h, f"dengesizlik %{ho['asp_faz_dengesizlik_yuzde']}")
+    ekle("Talep gücü (Md. 57), faz sayısı (Md. 22) ve denge", h, f"dengesizlik %{ho['asp_faz_dengesizlik_yuzde']}")
 
     # Kaçak akım
     h = []
@@ -518,6 +546,8 @@ def denetim_yap(doc, plan: dict, meta: dict) -> List[dict]:
     h = []
     if kd["icu_ana_ka"] < kd["ik3_kofra_ka"] or kd["icn_asp_ka"] < kd["ik3_asp_ka"]:
         h.append("ana pano kesme kapasitesi yetersiz")
+    if kd["icn_asp_ka"] < 10:
+        h.append(f"kolon kesicileri {kd['icn_asp_ka']} kA, en az 10 kA olmalı (Md. 52/d-viii)")
     for d in plan["daireler"]:
         if d["icn_dt_ka"] < max(3.0, d["ik3_dt_ka"]):
             h.append(f"{d['kod']}: Icn {d['icn_dt_ka']} < {d['ik3_dt_ka']} kA")

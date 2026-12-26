@@ -764,7 +764,7 @@ def pafta_kapak(doc, msp, x0, y0, pw, ph, plan):
     satir = [
         ["Proje adı", pb.get("proje_adi", "Apartman Elektrik Projesi")], ["Adres", pb.get("adres", "-")],
         ["Bağımsız bölüm", f"{ho['toplam_bagimsiz_bolum']} ({ho['konut_sayisi']} konut, {ho['dukkan_sayisi']} ticari)"],
-        ["Bodrum / asansör / yapı yüksekliği", f"{evet(byp['bodrum_var'])} / {evet(byp['asansor_var'])} / yaklaşık {tr(byp['yapi_yuksekligi_m'])} m"],
+        ["Bodrum / asansör", f"{evet(byp['bodrum_var'])} / {evet(byp['asansor_var'])}"], ["Bina / yapı yüksekliği", f"yaklaşık {tr(byp['bina_yuksekligi_m'])} m / {tr(byp['yapi_yuksekligi_m'])} m (bodrum dâhil)"],
         ["Bina eşzamanlılık katsayısı (Md. 57)", f"%{ho['eszamanlilik_katsayisi_bina'] * 100:.0f}"],
         ["Kurulu / talep gücü", f"{binlik(ho['asp_kurulu_w'])} W / {binlik(ho['asp_talep_w'])} W ({tr(ho['asp_akim_a'], 1)} A)"],
         ["Ana kesici ve yangın koruma", f"{ho['asp_ana_kesici_a']} A {ho['asp_kesici_tipi']}, {ho['asp_kaks']}"],
@@ -782,10 +782,13 @@ def pafta_kapak(doc, msp, x0, y0, pw, ph, plan):
         "Tesisat; Elektrik İç Tesisleri Yönetmeliği, Proje Hazırlama Yönetmeliği, Topraklamalar Yönetmeliği ve TS HD 60364'e göre yapılacaktır.",
         "İletken renkleri (TS HD 308 S2): L1 kahverengi, L2 siyah, L3 gri, nötr açık mavi, koruma (PE) yeşil-sarı.",
         "Aydınlatma linyesi en az 3×2,5 mm², aydınlatma sortisi en az 3×1,5 mm²; linye başına en çok 9 sorti.",
-        "Priz linye ve sortisi en az 3×2,5 mm²; linye başına en çok 7 sorti. Çamaşır, bulaşık ve fırın/ocak için ayrı müstakil linye çekilir.",
+        "Priz linye ve sortisi en az 3×2,5 mm²; linye başına en çok 7 sorti. Çamaşır, bulaşık ve fırın/ocak için ayrı müstakil linye çekilir (Md. 52).",
+        "16 A kesiciye bağlı bütün prizler 16 A anma akımlı, topraklı ve çocuk korumalı olacaktır (Md. 52/c, 57/c.1).",
+        "Duylarda faz, orta (iç) kontağa bağlanır; duy yerinde dönmeyecek biçimde sabitlenir. Lambadan lambaya geçiş yapılmaz (Md. 53/a).",
+        "Ekler yalnız buat içinde ve klemensle yapılır; boru içinde ek yapılmaz, buatlar erişilebilir kalır (Md. 58).",
         "Yapı bağlantı kutusunda 300 mA yangın koruma, dairelerde 30 mA hayat koruma; ikisi seçici çalışacaktır.",
         "Banyo ve WC'de IP44 malzeme kullanılır, anahtar kapı dışındadır. Banyoda 0-1-2 bölgelerine priz konmaz.",
-        "Zayıf akım hatları ayrı boruda çekilir. Kablo ve boru geçişleri yangın kompartımanlarında yalıtılır.",
+        "Zayıf akım hatları ayrı boruda çekilir; haberleşme tesisatı BTK teknik şartnamesine uyar (Md. 69). Kablo ve boru geçişleri yangın kompartımanlarında yalıtılır.",
         "Kesitler paftada yazan değerden küçük olamaz; kesin değerler Yükleme Cetveli ve Kolon Şemasındadır.",
     ]
     for baslik, liste in (("2. UYGULAMA NOTLARI", notlar), ("3. DİKKAT EDİLECEKLER", plan["uyarilar"])):
@@ -1315,7 +1318,7 @@ def pafta_vaziyet(doc, msp, x0, y0, pw, ph, plan, olcek):
     alan = v["parsel_m"][0] * v["parsel_m"][1]
     gen = [330.0, 720.0]
     satir = [["Ada / parsel", v["ada_parsel"] or "Girilmedi"], ["Adres", plan["proje_bilgileri"].get("adres", "-")], ["Parsel ölçüsü", f"{tr(v['parsel_m'][0], 2)} × {tr(v['parsel_m'][1], 2)} m = {tr(alan, 1)} m²" + (" (VARSAYIM)" if v["varsayim"] else "")],
-             ["Zemin oturumu", f"{tr(taban, 1)} m² (parselin %{tr(100.0 * taban / alan, 1)}'i)"], ["Kat / yükseklik", f"{kat_n} kat, yaklaşık {tr(byp['yapi_yuksekligi_m'])} m"],
+             ["Zemin oturumu", f"{tr(taban, 1)} m² (parselin %{tr(100.0 * taban / alan, 1)}'i)"], ["Kat / yükseklik", f"{kat_n} kat, yaklaşık {tr(byp['bina_yuksekligi_m'])} m"],
              ["Bağımsız bölüm", f"{ho['toplam_bagimsiz_bolum']}"], ["Talep gücü", f"{binlik(ho['asp_talep_w'])} W, {ho['asp_ana_kesici_a']} A"], ["Ana besleme", f"{ho['ana_kablo_metni']}, {tr(ho['kofra_mesafesi_m'])} m (kofre–ASP)"],
              ["Kamera", "4 dış köşe (K1–K4), görüş açısı 100° gösterildi"]]
     tx, ty = x0 + pw - 1160.0, y0 + ph - 240.0

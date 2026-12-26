@@ -29,10 +29,12 @@ from aydinlatma_metraj import LED_LM_W, LED_W, armatur_noktalari, armatur_sec, d
 K_BAKIR = 56.0  # m / (ohm * mm²)
 E_SINIR_DAIRE = 1.5  # % — aydınlatma ve priz (EİTY Md. 57/a.3)
 E_SINIR_MOTOR = 3.0  # % — motor (EİTY Md. 57/a.3)
-AYD_LINYE_KESIT = 2.5  # mm² — aydınlatma LİNYESİ en az 2,5 (EİTY Md. 52/c-ix)
-AYD_SORTI_KESIT = 1.5  # mm² — aydınlatma SORTİSİ en az 1,5 (EİTY Md. 52/c-ix)
-MAKS_AYD_SORTI = 9  # EİTY Md. 52 xiii
-MAKS_PRIZ_SORTI = 7  # EİTY Md. 52 xiii
+AYD_LINYE_KESIT = 2.5  # mm² — aydınlatma LİNYESİ en az 2,5 (EİTY Md. 52/d-ix)
+AYD_SORTI_KESIT = 1.5  # mm² — aydınlatma SORTİSİ en az 1,5 (EİTY Md. 52/d-ix)
+MAKS_AYD_SORTI = 9  # EİTY Md. 52/d-xiii
+MAKS_PRIZ_SORTI = 7  # EİTY Md. 52/d-xiii
+KONUT_ASGARI_TALEP_W = 3000.0  # EİTY Md. 57/a.2; RG 25.10.1996/22798 ile 2 kW'tan 3 kW'a çıkarıldı
+KOLON_ASGARI_ICN_KA = 10.0  # EİTY Md. 52/d-viii: kolon hattı kesicisi en az 10 kA (linyede en az 3 kA)
 DIKEY_PAY_M = 3.0  # pano çıkışı + prize/anahtara iniş
 E_LINYE_HEDEF = [0.95, 0.80, 0.65, 0.50]  # linyeye ayrılan %e payı; bina çözülmezse sırayla kısılır
 ACIL_ARMATUR_W, BODRUM_ARMATUR_W, KUYU_ARMATUR_W = 8, 36, 18  # LED
@@ -56,11 +58,12 @@ STANDART_KESICILER = [10, 16, 20, 25, 32, 40, 50, 63, 80, 100, 125, 160, 200, 25
 STANDART_RCD = [25, 40, 63, 80, 100, 125]
 STANDART_ICU = [6, 10, 16, 25, 36, 50, 70, 100]
 
+# Cihaz prizi en az 16 A (EİTY Md. 52/c-i); kesici, prizin anma akımını geçemez (Md. 57/c.1)
 OZEL_CIHAZ_BILGI = {
     "camasir_makinesi": {"ad": "Çamaşır Makinesi", "guc_w": 2500, "kesit": 2.5, "sigorta": 16, "etans": True},
     "bulasik_makinesi": {"ad": "Bulaşık Makinesi", "guc_w": 2500, "kesit": 2.5, "sigorta": 16, "etans": False},
     "firin": {"ad": "Fırın", "guc_w": 2000, "kesit": 2.5, "sigorta": 16, "etans": False},
-    "ankastre_set": {"ad": "Ankastre Ocak+Fırın", "guc_w": 3500, "kesit": 4.0, "sigorta": 20, "etans": False},
+    "ankastre_set": {"ad": "Ankastre Ocak+Fırın", "guc_w": 3500, "kesit": 4.0, "sigorta": 16, "etans": False},
     "klima": {"ad": "Klima", "guc_w": 2500, "kesit": 2.5, "sigorta": 16, "etans": False},
     "kombi": {"ad": "Kombi", "guc_w": 1000, "kesit": 2.5, "sigorta": 16, "etans": False},
     "termosifon": {"ad": "Termosifon", "guc_w": 3000, "kesit": 2.5, "sigorta": 16, "etans": True},
@@ -95,6 +98,30 @@ def bina_eszamanlilik_katsayisi(konut_sayisi: int) -> float:
         if konut_sayisi <= ust_sinir:
             return katsayi
     return 0.23  # 62 ve daha fazla daire
+
+
+def asgari_priz(tip: str, alan_m2: float) -> int:
+    """Konutta oda başına en az priz (EİTY Md. 52/c-viii): 20 m² üstü salon ve mutfak 2, odalar ve banyo 1."""
+    if tip == "mutfak" or (tip == "salon" and alan_m2 > 20.0):
+        return 2
+    return 1 if tip in ("salon", "oturma", "ebeveyn_yatak", "yatak", "banyo") else 0
+
+
+def yangin_zorunlulugu(bina_m: float, yapi_m: float, kat_m2: float) -> dict:
+    """Konutta dedektör ve butonun zorunlu olduğu sınırlar. Skill ikisini de her binada çizer; bu yalnız bilgi verir.
+    2007/12937 Md. 4, 75 ve Ek-7; 1.1.2028'den sonra RG 27.11.2026/33443 Md. 76 ve Ek-8."""
+    return {"yuksek_bina": bina_m > 21.5 or yapi_m > 30.5, "dedektor": yapi_m > 51.5, "buton": bina_m > 21.5 or yapi_m > 30.5,
+            "dedektor_2028": yapi_m > 30.5, "buton_2028": yapi_m > 12.5 or kat_m2 > 400.0}
+
+
+def talep_gucu_w(bolum_turu: str, linyeler: List[dict]) -> float:
+    """Bağımsız bölümün eşzamanlı gücü (EİTY Md. 57/a.2)."""
+    kurulu = sum(l["guc_w"] for l in linyeler)
+    if bolum_turu == "konut":  # ilk 8 kW %60, kalanı %40; en az 3 kW
+        return max(KONUT_ASGARI_TALEP_W, round(min(kurulu, 8000.0) * 0.60 + max(0.0, kurulu - 8000.0) * 0.40))
+    # İşyeri: aydınlatma %100; priz ilk 10 kVA %100, kalanı %50; cihazlar (klima vb.) %100. 3 kW alt sınır skill'in kabulüdür.
+    priz = sum(l["guc_w"] for l in linyeler if l["tur"] == "priz")
+    return max(3000.0, round(kurulu - max(0.0, priz - 10000.0) * 0.50))
 
 
 def standart_sec(deger: float, dizi: List[float], ad: str) -> float:
@@ -552,8 +579,9 @@ def sablon_tesisat_olustur(sablon_id: str, sablon: dict, net_h: float = 2.8, lm_
         if salon is not None:
             salon["ozel_cihazlar"] = ["klima"]
 
-    # EİTY Md. 52/c: konutta çamaşır, bulaşık ve fırın/ocak için 3 ayrı linye zorunlu
+    # EİTY Md. 52/c-viii: konutta çamaşır, bulaşık ve fırın/ocak için 3 ayrı linye zorunlu
     eklenen_cihazlar: List[str] = []
+    artan_prizler: List[str] = []
     if bolum_turu == "konut":
         mevcut = {c for o in odalar for c in o.get("ozel_cihazlar", [])}
         mutfak = next((o for o in odalar if o["tip"] == "mutfak"), None)
@@ -768,6 +796,9 @@ def sablon_tesisat_olustur(sablon_id: str, sablon: dict, net_h: float = 2.8, lm_
             "dukkan": max(4, min(6, int(alan // 8))),
         }
         priz_say = int(oda.get("priz_sayisi", varsayilan_priz.get(tip, 2)))
+        if bolum_turu == "konut" and priz_say < asgari_priz(tip, alan):
+            priz_say = asgari_priz(tip, alan)
+            artan_prizler.append(f"{oda['ad']} {priz_say}")
         genel_pts = oda_temiz_priz_noktalari(oda, priz_say)
         for idx_p, (pt, aci, duvar) in enumerate(genel_pts):
             p_blok = "PRIZ_ETANS" if tip in ISLAK_TIPLER else "PRIZ_TOPRAKLI"
@@ -868,10 +899,7 @@ def sablon_tesisat_olustur(sablon_id: str, sablon: dict, net_h: float = 2.8, lm_
 
     # Talep gücü (EİTY Md. 57/a.2), faz sayısı (Md. 22) ve daire ana kesicisi
     kurulu_w = sum(l["guc_w"] for l in linyeler)
-    if bolum_turu == "konut":
-        talep_w = max(3000.0, round(min(kurulu_w, 8000.0) * 0.60 + max(0.0, kurulu_w - 8000.0) * 0.40))
-    else:
-        talep_w = max(3000.0, round(kurulu_w * 0.75))
+    talep_w = talep_gucu_w(bolum_turu, linyeler)
     faz_sayisi = 3 if talep_w > 5000.0 else 1
     if faz_sayisi == 3:
         faz_dag = faz_dengeli_dagit(linyeler)
@@ -893,6 +921,7 @@ def sablon_tesisat_olustur(sablon_id: str, sablon: dict, net_h: float = 2.8, lm_
         "cekirdek": sablon.get("cekirdek"),
         "kaydirma_cm": sablon.get("kaydirma_cm", [0.0, 0.0]),
         "eklenen_cihazlar": eklenen_cihazlar,
+        "artan_prizler": artan_prizler,
         "odalar": odalar,
         "kapilar": kapilar,
         "pencereler": pencereler,
@@ -1540,7 +1569,10 @@ def bina_projesi_olustur(data: dict) -> dict:
     sablon_tesisat = {sid: sablon_tesisat_olustur(sid, s, net_h, lm_w, daire_dedektoru) for sid, s in data["kroki_sablonlari"].items()}
     for sid, st in sablon_tesisat.items():
         if st["eklenen_cihazlar"]:
-            uyarilar.append(f"{sid}: krokide yazmayan ama EİTY Md. 52/c gereği zorunlu müstakil linyeler eklendi: {', '.join(st['eklenen_cihazlar'])}.")
+            uyarilar.append(f"{sid}: krokide yazmayan ama EİTY Md. 52/c-viii gereği zorunlu müstakil linyeler eklendi: {', '.join(st['eklenen_cihazlar'])}.")
+
+        if st["artan_prizler"]:
+            uyarilar.append(f"{sid}: istenen priz sayısı EİTY Md. 52/c-viii alt sınırının altındaydı, yükseltildi: {', '.join(st['artan_prizler'])}.")
 
     # ------------------ Kat yerleşimi ------------------
     gruplar = []
@@ -2002,23 +2034,32 @@ def bina_projesi_olustur(data: dict) -> dict:
         hid_faz = min(faz_yuk, key=lambda f: faz_yuk[f])
         faz_yuk[hid_faz] += hidrofor_w
     k_etkin = konut_es / konut_talep if konut_talep else 1.0
-    for d in sorted(tum_daireler, key=lambda q: -q["talep_w"]):
+    ekler: Dict[str, Dict[str, Dict[str, float]]] = {}  # daire → faz seçeneği → bina fazlarına eklediği yük
+    for d in tum_daireler:
         etkin = d["talep_w"] * (k_etkin if d["bolum_turu"] == "konut" else 1.0)
         if d["faz_sayisi"] == 3:
             dt_faz = sablon_tesisat[d["sablon_id"]]["hesap"]["faz_yukleri_w"]
-            top = sum(dt_faz.values())
-
-            def ekli(sira: str) -> Dict[str, float]:
-                y = dict(faz_yuk)
-                for ic, dis in zip("RST", sira):
-                    y[dis] += etkin * dt_faz[ic] / top
-                return y
-
-            d["ana_faz"] = min(("RST", "STR", "TRS"), key=lambda q: faz_dengesizlik_yuzde(ekli(q)))
-            faz_yuk = ekli(d["ana_faz"])
+            ekler[d["kod"]] = {sira: {dis: etkin * dt_faz[ic] / sum(dt_faz.values()) for ic, dis in zip("RST", sira)} for sira in ("RST", "STR", "TRS")}
         else:
-            d["ana_faz"] = min(faz_yuk, key=lambda f: faz_yuk[f])
-            faz_yuk[d["ana_faz"]] += etkin
+            ekler[d["kod"]] = {f: {f: etkin} for f in "RST"}
+
+    def fazlar_ile(d: dict, secenek: str, isaret: int = 1) -> Dict[str, float]:
+        return {f: faz_yuk[f] + isaret * ekler[d["kod"]][secenek].get(f, 0.0) for f in "RST"}
+
+    # Önce dengeyi en çok bozan daire yerleşir; sonra iyileşme bitene kadar her dairenin fazı yeniden denenir.
+    bozma = lambda d: max(max(e.get(f, 0.0) for f in "RST") - min(e.get(f, 0.0) for f in "RST") for e in ekler[d["kod"]].values())
+    sirali = sorted(tum_daireler, key=lambda q: -bozma(q))
+    for d in sirali:
+        d["ana_faz"] = min(ekler[d["kod"]], key=lambda q: faz_dengesizlik_yuzde(fazlar_ile(d, q)))
+        faz_yuk = fazlar_ile(d, d["ana_faz"])
+    for _ in range(6):
+        onceki = faz_dengesizlik_yuzde(faz_yuk)
+        for d in sirali:
+            faz_yuk = fazlar_ile(d, d["ana_faz"], -1)
+            d["ana_faz"] = min(ekler[d["kod"]], key=lambda q: faz_dengesizlik_yuzde(fazlar_ile(d, q)))
+            faz_yuk = fazlar_ile(d, d["ana_faz"])
+        if faz_dengesizlik_yuzde(faz_yuk) > onceki - 0.01:
+            break
     faz_yuk = {f: round(v, 1) for f, v in faz_yuk.items()}
 
     asp_akim = max(asp_talep_w / (math.sqrt(3) * 400.0 * 0.90), max(faz_yuk.values()) / (230.0 * 0.90))
@@ -2133,7 +2174,7 @@ def bina_projesi_olustur(data: dict) -> dict:
     z_kofra = Empedans(rt_, math.sqrt(zt ** 2 - rt_ ** 2)).kablo(sebeke["trafo_mesafe_m"], sebeke["ag_kablo_mm2"], 1, sebeke["ag_kablo_malzeme"])
     z_asp = z_kofra.kablo(kofra_m, ana_kesit, ana_n)
     icu = standart_sec(max(25.0, z_kofra.ik3_max() / 1000.0), STANDART_ICU, "ana kesici kesme kapasitesi (kA)")
-    icn_asp = standart_sec(max(6.0, z_asp.ik3_max() / 1000.0), STANDART_ICU, "kolon kesici kesme kapasitesi (kA)")
+    icn_asp = standart_sec(max(KOLON_ASGARI_ICN_KA, z_asp.ik3_max() / 1000.0), STANDART_ICU, "kolon kesici kesme kapasitesi (kA)")
     for d in tum_daireler:
         z_dt = z_asp.kablo(d["kolon_uzunluk_m"], d["kolon_kesit"])
         d["ik3_dt_ka"] = round(z_dt.ik3_max() / 1000.0, 2)
@@ -2158,10 +2199,17 @@ def bina_projesi_olustur(data: dict) -> dict:
         uyarilar.append(f"Kısa devre hesabı VARSAYIM şebeke verisiyle yapıldı ({sebeke['trafo_kva']:g} kVA, uk %{sebeke['trafo_uk_yuzde']:g}, {sebeke['trafo_mesafe_m']:g} m, {sebeke['sistem']}). Gerçek değerleri dağıtım şirketinden alıp 'bina_yapisi.sebeke' alanına girin.")
 
     # ------------------ Yapı yüksekliği / yangın / yıldırım notları ------------------
-    yukseklik = (max(tum_katlar) + 1) * kat_yuk
-    if yukseklik > 21.5:
-        esik = "51,50" if yukseklik > 51.5 else ("30,50" if yukseklik > 30.5 else "21,50")
-        uyarilar.append(f"Yapı yüksekliği yaklaşık {tr(yukseklik, 1)} m, {esik} m eşiğinin üstünde: yüksek bina hükümleri (yangın algılama, itfaiye/acil asansör, jeneratör, merdiven basınçlandırma, halojensiz kablo) ayrıca projelendirilmeli.")
+    bina_m = (max(tum_katlar) + 1) * kat_yuk
+    yukseklik = bina_m + (kat_yuk if bodrum_var else 0.0)  # yapı yüksekliği bodrumu da sayar (2007/12937 Md. 4-bbb)
+    kat_m2 = abs(sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(kontur, kontur[1:] + kontur[:1]))) / 2e4
+    yz = yangin_zorunlulugu(bina_m, yukseklik, kat_m2)
+    if yz["yuksek_bina"]:
+        uyarilar.append(f"Bina yüksekliği yaklaşık {tr(bina_m, 1)} m, yapı yüksekliği {tr(yukseklik, 1)} m: yüksek bina (sınır 21,50 / 30,50 m). İtfaiye/acil asansör, jeneratör, merdiven basınçlandırma ve halojensiz kablo ayrıca projelendirilmeli.")
+    gerek = lambda v: "zorunlu" if v else "zorunlu değil"
+    uyarilar.append(f"Yangın ihbar her binada çizilir. Konut için bugün: dedektör {gerek(yz['dedektor'])}, buton {gerek(yz['buton'])}; 1.1.2028'den sonra ruhsata başvurulursa: dedektör {gerek(yz['dedektor_2028'])}, buton {gerek(yz['buton_2028'])}."
+                    + (" Ticari bölümün sınırları daha düşüktür, ayrıca kontrol edilmeli." if dukkanlar else ""))
+    if len(tum_daireler) == 1:
+        uyarilar.append("Yapıda tek sayaç olacaksa kofre tesis edilemez (EİTY Md. 18); müşterek sayaç kaldırılırsa yapı bağlantı kutusunu dağıtım şirketiyle düzelt.")
     uyarilar.append("Dış yıldırımlık gereği TS EN 62305-2 risk analiziyle ayrıca belirlenmeli; bu skill risk analizi yapmaz.")
 
     kablo_metni = (f"{ana_n}×(4×{ana_kesit:g})" if ana_n > 1 else f"4×{ana_kesit:g}") + " mm² NYY"
@@ -2190,7 +2238,7 @@ def bina_projesi_olustur(data: dict) -> dict:
     plan = {
         "proje_bilgileri": data.get("proje_bilgileri", {}),
         "bina_yapisi": {"kat_yuksekligi_m": kat_yuk, "bodrum_var": bodrum_var, "asansor_var": asansor_var, "her_kat_ayni": bool(by.get("her_kat_ayni", False)),
-                        "bina_zarf_cm": [zarf_w, zarf_h], "yapi_yuksekligi_m": round(yukseklik, 1), "cekirdek_sematik": cek["sematik"], "yangin_algilama": "tam" if daire_dedektoru else "ortak"},
+                        "bina_zarf_cm": [zarf_w, zarf_h], "bina_yuksekligi_m": round(bina_m, 1), "yapi_yuksekligi_m": round(yukseklik, 1), "yangin_zorunlulugu": yz, "cekirdek_sematik": cek["sematik"], "yangin_algilama": "tam" if daire_dedektoru else "ortak"},
         "uyarilar": uyarilar,
         "sablon_tesisatlari": sablon_tesisat,
         "bodrum_plan": bodrum_plan,
@@ -2234,7 +2282,7 @@ def hesap_raporu_yaz(plan: dict, cikti_md: str) -> None:
         "> Bu rapor ön proje taslağıdır. Yetkili elektrik mühendisi kontrol edip imzalamadan uygulamaya veya onaya verilemez.", "",
         "## Dikkat Edilecekler", *[f"- {u}" for u in plan["uyarilar"]], "",
         "## 1. Bina ve Ana Pano (ASP)",
-        f"- Bağımsız bölüm: {ho['toplam_bagimsiz_bolum']} ({ho['konut_sayisi']} konut, {ho['dukkan_sayisi']} ticari); yapı yüksekliği ≈ {tr(byp['yapi_yuksekligi_m'])} m",
+        f"- Bağımsız bölüm: {ho['toplam_bagimsiz_bolum']} ({ho['konut_sayisi']} konut, {ho['dukkan_sayisi']} ticari); bina yüksekliği ≈ {tr(byp['bina_yuksekligi_m'])} m, bodrumla yapı yüksekliği ≈ {tr(byp['yapi_yuksekligi_m'])} m",
         f"- Eşzamanlılık katsayısı (EİTY Md. 57/a.2): %{ho['eszamanlilik_katsayisi_bina'] * 100:.0f}",
         f"- Kurulu güç {binlik(ho['asp_kurulu_w'])} W, talep gücü **{binlik(ho['asp_talep_w'])} W**, akım {tr(ho['asp_akim_a'])} A",
         f"- Ana kesici {ho['asp_ana_kesici_a']} A {ho['asp_kesici_tipi']}; yangın koruma: {ho['asp_kaks']}",

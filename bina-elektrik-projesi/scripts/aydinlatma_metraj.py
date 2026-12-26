@@ -70,7 +70,7 @@ def armatur_noktalari(kutu: List[float], n: int, satir: int) -> List[List[float]
 # Metraj
 # ---------------------------------------------------------------------------
 BLOK_AD = {
-    "PRIZ_TOPRAKLI": ("Priz ve anahtar", "Topraklı priz, çocuk korumalı"), "PRIZ_ETANS": ("Priz ve anahtar", "Etanş priz (IP44, kapaklı)"),
+    "PRIZ_TOPRAKLI": ("Priz ve anahtar", "Topraklı priz 16 A, çocuk korumalı"), "PRIZ_ETANS": ("Priz ve anahtar", "Etanş priz 16 A (IP44, kapaklı)"),
     "PRIZ_OZEL": ("Priz ve anahtar", "Müstakil cihaz prizi 16 A"), "ANAHTAR_ADI": ("Priz ve anahtar", "Adi anahtar"),
     "ANAHTAR_KOMUTATOR": ("Priz ve anahtar", "Komütatör anahtar"), "ANAHTAR_VAVIYEN": ("Priz ve anahtar", "Vaviyen anahtar"),
     "BUAT": ("Boru ve buat", "Buat"), "ARMATUR_ACIL": ("Aydınlatma", "Acil aydınlatma armatürü, LED, kendinden akülü ≥60 dk"),
