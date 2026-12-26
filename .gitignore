@@ -1,0 +1,19 @@
+# Üretilen dosyalar: kroki, çizim ve PDF depoya girmez
+cikti/
+refs/
+*.png
+*.jpg
+*.jpeg
+*.pdf
+*.dxf
+*.dwg
+__pycache__/
+*.pyc
+
+# Sanal ortam ve gizli bilgiler
+.venv/
+venv/
+.env
+.env.*
+*.pem
+*.key

@@ -1,0 +1,24 @@
+{
+  "_aciklama": "YALNIZCA BİÇİM ÖRNEĞİDİR. Buradaki m², adres, kat ve parsel değerleri uydurmadır; kullanıcının projesine kopyalama.",
+  "proje_bilgileri": {"proje_adi": "Krokisiz Örnek Apartman", "adres": "Örnek Mah. 1. Sk. No: 5", "muellif": "Yetkili elektrik mühendisi"},
+  "kat_sayisi": 4,
+  "kat_basina_daire": 2,
+  "asansor": true,
+  "bodrum": false,
+  "daire": {
+    "odalar": [
+      {"tip": "salon", "alan_m2": 24, "cephe": "on"},
+      {"tip": "mutfak", "alan_m2": 12, "yaninda": "salon"},
+      {"tip": "ebeveyn_yatak", "alan_m2": 15},
+      {"tip": "yatak", "ad": "Çocuk Odası"},
+      {"tip": "yatak", "ad": "Çalışma Odası"},
+      {"tip": "banyo"},
+      {"tip": "banyo", "ad": "Ebeveyn Banyosu"},
+      {"tip": "wc"},
+      {"tip": "balkon", "oda": "mutfak"}
+    ]
+  },
+  "zemin": {"tip": "3+1", "banyo": 2},
+  "cati": {"tip": "2+1", "banyo": 2, "balkon": 0},
+  "vaziyet": {"parsel_en_m": 36, "parsel_boy_m": 24, "yol": "alt", "yol_adi": "ÖRNEK SOKAK", "ada_parsel": "120 / 7", "kuzey_derece": 25}
+}

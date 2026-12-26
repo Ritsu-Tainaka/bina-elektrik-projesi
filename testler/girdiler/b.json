@@ -1,0 +1,118 @@
+{
+  "proje_bilgileri": {
+    "proje_adi": "Örnek Apartman — Farklı Kat Krokileri (Zemin 2+1, Normal 3+1)",
+    "adres": "Ankara / Örnek Mah. — Ada: 204, Parsel: 12",
+    "muellif": "Taslak Proje (SMM Mühendis İmzası Gerekir)"
+  },
+  "bina_yapisi": {
+    "her_kat_ayni": false,
+    "kat_yuksekligi_m": 3.0,
+    "bodrum_var": true,
+    "asansor_var": true,
+    "asansor_guc_w": 7500,
+    "hidrofor_guc_w": 2200,
+    "kofra_mesafesi_m": 12.0,
+    "toprak_ozdirenci_ohm_m": 100.0
+  },
+  "katlar": [
+    {
+      "kat_id": "zemin_kat",
+      "kat_no": 0,
+      "kat_adi": "ZEMİN KAT (2+1)",
+      "kat_tipi": "zemin",
+      "sablon_id": "zemin_2arti1",
+      "kat_basina_birim": 2,
+      "tekrar_kat_sayisi": 1
+    },
+    {
+      "kat_id": "normal_katlar",
+      "kat_no": 1,
+      "kat_adi": "1–4. NORMAL KATLAR (3+1)",
+      "kat_tipi": "normal",
+      "sablon_id": "normal_3arti1",
+      "kat_basina_birim": 2,
+      "tekrar_kat_sayisi": 4
+    }
+  ],
+  "kroki_sablonlari": {
+    "zemin_2arti1": {
+      "aciklama": "Zemin Kat 2+1 Daire",
+      "bolum_turu": "konut",
+      "birim": "cm",
+      "giris_kapisi": {
+        "oda": "antre",
+        "duvar": "sag",
+        "merkez_cm": 410,
+        "genislik_cm": 100,
+        "mentese": "sol"
+      },
+      "odalar": [
+        {"id": "salon", "ad": "Salon", "tip": "salon", "kutu": [0, 0, 540, 340], "ozel_cihazlar": ["klima"]},
+        {"id": "mutfak", "ad": "Mutfak", "tip": "mutfak", "kutu": [540, 0, 860, 340], "ozel_cihazlar": ["bulasik_makinesi", "firin", "kombi"]},
+        {"id": "balkon", "ad": "Balkon", "tip": "balkon", "kutu": [860, 0, 1020, 340]},
+        {"id": "koridor", "ad": "Koridor", "tip": "koridor", "kutu": [0, 340, 700, 480]},
+        {"id": "antre", "ad": "Antre", "tip": "antre", "kutu": [700, 340, 1020, 480]},
+        {"id": "ebeveyn", "ad": "Ebeveyn Yatak", "tip": "ebeveyn_yatak", "kutu": [0, 480, 440, 760]},
+        {"id": "cocuk", "ad": "Çocuk Odası", "tip": "yatak", "kutu": [440, 480, 760, 760]},
+        {"id": "banyo", "ad": "Banyo", "tip": "banyo", "kutu": [760, 480, 1020, 760], "ozel_cihazlar": ["camasir_makinesi"]}
+      ],
+      "kapilar": [
+        {"oda": "salon", "duvar": "ust", "merkez_cm": 410, "genislik_cm": 90, "mentese": "sag"},
+        {"oda": "mutfak", "duvar": "ust", "merkez_cm": 650, "genislik_cm": 90, "mentese": "sol"},
+        {"oda": "balkon", "duvar": "sol", "merkez_cm": 170, "genislik_cm": 80, "mentese": "sol"},
+        {"oda": "koridor", "duvar": "sag", "merkez_cm": 410, "genislik_cm": 100, "mentese": "sol"},
+        {"oda": "ebeveyn", "duvar": "alt", "merkez_cm": 330, "genislik_cm": 90, "mentese": "sag"},
+        {"oda": "cocuk", "duvar": "alt", "merkez_cm": 560, "genislik_cm": 90, "mentese": "sol"},
+        {"oda": "banyo", "duvar": "alt", "merkez_cm": 890, "genislik_cm": 80, "mentese": "sag"}
+      ],
+      "pencereler": [
+        {"oda": "salon", "duvar": "alt", "merkez_cm": 270, "genislik_cm": 200},
+        {"oda": "mutfak", "duvar": "alt", "merkez_cm": 700, "genislik_cm": 130},
+        {"oda": "ebeveyn", "duvar": "ust", "merkez_cm": 220, "genislik_cm": 150},
+        {"oda": "cocuk", "duvar": "ust", "merkez_cm": 600, "genislik_cm": 140},
+        {"oda": "banyo", "duvar": "ust", "merkez_cm": 890, "genislik_cm": 65}
+      ]
+    },
+    "normal_3arti1": {
+      "aciklama": "Normal Kat 3+1 Daire",
+      "bolum_turu": "konut",
+      "birim": "cm",
+      "giris_kapisi": {
+        "oda": "antre",
+        "duvar": "sag",
+        "merkez_cm": 490,
+        "genislik_cm": 100,
+        "mentese": "sol"
+      },
+      "odalar": [
+        {"id": "salon", "ad": "Salon", "tip": "salon", "kutu": [0, 0, 560, 420], "ozel_cihazlar": ["klima"]},
+        {"id": "mutfak", "ad": "Mutfak", "tip": "mutfak", "kutu": [560, 0, 910, 420], "ozel_cihazlar": ["bulasik_makinesi", "firin", "kombi"]},
+        {"id": "balkon", "ad": "Balkon", "tip": "balkon", "kutu": [910, 0, 1150, 260]},
+        {"id": "wc", "ad": "WC", "tip": "wc", "kutu": [910, 260, 1150, 420]},
+        {"id": "koridor", "ad": "Koridor", "tip": "koridor", "kutu": [0, 420, 740, 560]},
+        {"id": "antre", "ad": "Antre", "tip": "antre", "kutu": [740, 420, 1150, 560]},
+        {"id": "ebeveyn", "ad": "Ebeveyn Yatak", "tip": "ebeveyn_yatak", "kutu": [0, 560, 460, 850]},
+        {"id": "cocuk", "ad": "Çocuk Odası", "tip": "yatak", "kutu": [460, 560, 880, 850]},
+        {"id": "banyo", "ad": "Banyo", "tip": "banyo", "kutu": [880, 560, 1150, 850], "ozel_cihazlar": ["camasir_makinesi"]}
+      ],
+      "kapilar": [
+        {"oda": "salon", "duvar": "ust", "merkez_cm": 430, "genislik_cm": 95, "mentese": "sag"},
+        {"oda": "mutfak", "duvar": "ust", "merkez_cm": 680, "genislik_cm": 90, "mentese": "sol"},
+        {"oda": "balkon", "duvar": "sol", "merkez_cm": 130, "genislik_cm": 85, "mentese": "sol"},
+        {"oda": "wc", "duvar": "ust", "merkez_cm": 1030, "genislik_cm": 75, "mentese": "sag"},
+        {"oda": "koridor", "duvar": "sag", "merkez_cm": 490, "genislik_cm": 100, "mentese": "sol"},
+        {"oda": "ebeveyn", "duvar": "alt", "merkez_cm": 340, "genislik_cm": 90, "mentese": "sag"},
+        {"oda": "cocuk", "duvar": "alt", "merkez_cm": 590, "genislik_cm": 90, "mentese": "sol"},
+        {"oda": "banyo", "duvar": "alt", "merkez_cm": 1010, "genislik_cm": 80, "mentese": "sag"}
+      ],
+      "pencereler": [
+        {"oda": "salon", "duvar": "alt", "merkez_cm": 280, "genislik_cm": 220},
+        {"oda": "salon", "duvar": "sol", "merkez_cm": 210, "genislik_cm": 160},
+        {"oda": "mutfak", "duvar": "alt", "merkez_cm": 735, "genislik_cm": 140},
+        {"oda": "ebeveyn", "duvar": "ust", "merkez_cm": 230, "genislik_cm": 160},
+        {"oda": "cocuk", "duvar": "ust", "merkez_cm": 670, "genislik_cm": 150},
+        {"oda": "banyo", "duvar": "ust", "merkez_cm": 1015, "genislik_cm": 70}
+      ]
+    }
+  }
+}

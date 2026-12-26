@@ -1,0 +1,521 @@
+{
+ "proje_bilgileri": {
+  "proje_adi": "Deneme: iki dairesi de görünen kat planı, yazılı ölçüyle"
+ },
+ "bina_yapisi": {
+  "her_kat_ayni": false,
+  "kat_yuksekligi_m": 3.0,
+  "bodrum_var": true,
+  "asansor_var": true
+ },
+ "katlar": [
+  {
+   "kat_id": "zemin",
+   "kat_no": 0,
+   "kat_adi": "ZEMİN KAT",
+   "kat_tipi": "zemin",
+   "yerlesim": "kroki",
+   "birimler": [
+    {
+     "sablon_id": "daire_1"
+    },
+    {
+     "sablon_id": "daire_2"
+    }
+   ]
+  },
+  {
+   "kat_id": "normal",
+   "kat_no": 1,
+   "kat_adi": "1–4. NORMAL KATLAR (TİP KAT)",
+   "kat_tipi": "normal",
+   "tekrar_kat_sayisi": 4,
+   "yerlesim": "kroki",
+   "birimler": [
+    {
+     "sablon_id": "daire_1"
+    },
+    {
+     "sablon_id": "daire_2"
+    }
+   ]
+  }
+ ],
+ "kroki_sablonlari": {
+  "daire_1": {
+   "aciklama": "Daire 1",
+   "bolum_turu": "konut",
+   "birim": "piksel",
+   "odalar": [
+    {
+     "id": "yatak",
+     "tip": "ebeveyn_yatak",
+     "ad": "Yatak Odası",
+     "kutu": [
+      260,
+      260,
+      590,
+      571
+     ],
+     "yazili_cm": [
+      400,
+      380
+     ]
+    },
+    {
+     "id": "cocuk",
+     "tip": "yatak",
+     "ad": "Çocuk Odası",
+     "kutu": [
+      590,
+      260,
+      830,
+      571
+     ],
+     "yazili_cm": [
+      300,
+      380
+     ]
+    },
+    {
+     "id": "banyo",
+     "tip": "banyo",
+     "ad": "Banyo",
+     "kutu": [
+      830,
+      260,
+      998,
+      571
+     ],
+     "yazili_cm": [
+      200,
+      380
+     ]
+    },
+    {
+     "id": "hol",
+     "tip": "antre",
+     "ad": "Hol",
+     "kutu": [
+      260,
+      571,
+      998,
+      687
+     ],
+     "yazili_cm": [
+      900,
+      140
+     ]
+    },
+    {
+     "id": "salon",
+     "tip": "salon",
+     "ad": "Salon",
+     "kutu": [
+      260,
+      687,
+      698,
+      1078
+     ],
+     "yazili_cm": [
+      540,
+      480
+     ]
+    },
+    {
+     "id": "mutfak",
+     "tip": "mutfak",
+     "ad": "Mutfak",
+     "kutu": [
+      698,
+      687,
+      998,
+      958
+     ],
+     "yazili_cm": [
+      360,
+      340
+     ]
+    },
+    {
+     "id": "balkon",
+     "tip": "balkon",
+     "ad": "Balkon",
+     "kutu": [
+      698,
+      958,
+      998,
+      1078
+     ],
+     "yazili_cm": [
+      360,
+      140
+     ]
+    }
+   ],
+   "giris_kapisi": {
+    "oda": "hol",
+    "duvar": "sag",
+    "merkez_px": 630,
+    "genislik_px": 73,
+    "mentese": "sag"
+   },
+   "kapilar": [
+    {
+     "oda": "yatak",
+     "duvar": "alt",
+     "merkez_px": 535,
+     "genislik_px": 70,
+     "mentese": "sag"
+    },
+    {
+     "oda": "cocuk",
+     "duvar": "alt",
+     "merkez_px": 779,
+     "genislik_px": 67,
+     "mentese": "sag"
+    },
+    {
+     "oda": "banyo",
+     "duvar": "alt",
+     "merkez_px": 881,
+     "genislik_px": 63,
+     "mentese": "sol"
+    },
+    {
+     "oda": "salon",
+     "duvar": "ust",
+     "merkez_px": 645,
+     "genislik_px": 67,
+     "mentese": "sag"
+    },
+    {
+     "oda": "salon",
+     "duvar": "sag",
+     "merkez_px": 1013,
+     "genislik_px": 62,
+     "mentese": "sol"
+    },
+    {
+     "oda": "mutfak",
+     "duvar": "ust",
+     "merkez_px": 753,
+     "genislik_px": 67,
+     "mentese": "sol"
+    },
+    {
+     "oda": "mutfak",
+     "duvar": "alt",
+     "merkez_px": 775,
+     "genislik_px": 66,
+     "mentese": "sol"
+    }
+   ],
+   "pencereler": [
+    {
+     "oda": "yatak",
+     "duvar": "ust",
+     "merkez_px": 430,
+     "genislik_px": 142
+    },
+    {
+     "oda": "cocuk",
+     "duvar": "ust",
+     "merkez_px": 710,
+     "genislik_px": 116
+    },
+    {
+     "oda": "banyo",
+     "duvar": "ust",
+     "merkez_px": 912,
+     "genislik_px": 65
+    },
+    {
+     "oda": "hol",
+     "duvar": "sol",
+     "merkez_px": 629,
+     "genislik_px": 62
+    },
+    {
+     "oda": "salon",
+     "duvar": "alt",
+     "merkez_px": 485,
+     "genislik_px": 226
+    },
+    {
+     "oda": "mutfak",
+     "duvar": "alt",
+     "merkez_px": 885,
+     "genislik_px": 108
+    }
+   ],
+   "cekirdek": {
+    "kutu": [
+     998,
+     260,
+     1318,
+     1078
+    ],
+    "merdiven": [
+     998,
+     260,
+     1318,
+     571
+    ],
+    "merdiven_yon": "dikey",
+    "asansor": [
+     1161,
+     785,
+     1318,
+     942
+    ],
+    "saft": [
+     1237,
+     942,
+     1318,
+     1078
+    ],
+    "yazili_cm": {
+     "kutu": [
+      400,
+      1000
+     ],
+     "merdiven": [
+      400,
+      380
+     ],
+     "asansor": [
+      180,
+      180
+     ]
+    },
+    "asansor_kapi": {
+     "duvar": "sol",
+     "merkez_px": 862,
+     "genislik_px": 69
+    },
+    "bina_girisi": {
+     "duvar": "alt",
+     "merkez_px": 1158,
+     "genislik_px": 79,
+     "mentese": "sol"
+    },
+    "pencereler": [
+     {
+      "duvar": "ust",
+      "merkez_px": 1157,
+      "genislik_px": 162
+     }
+    ]
+   }
+  },
+  "daire_2": {
+   "aciklama": "Daire 2",
+   "bolum_turu": "konut",
+   "birim": "piksel",
+   "odalar": [
+    {
+     "id": "banyo",
+     "tip": "banyo",
+     "ad": "Banyo",
+     "kutu": [
+      1318,
+      260,
+      1484,
+      571
+     ],
+     "yazili_cm": [
+      200,
+      380
+     ]
+    },
+    {
+     "id": "cocuk",
+     "tip": "yatak",
+     "ad": "Çocuk Odası",
+     "kutu": [
+      1484,
+      260,
+      1730,
+      571
+     ],
+     "yazili_cm": [
+      300,
+      380
+     ]
+    },
+    {
+     "id": "yatak",
+     "tip": "ebeveyn_yatak",
+     "ad": "Yatak Odası",
+     "kutu": [
+      1730,
+      260,
+      2060,
+      571
+     ],
+     "yazili_cm": [
+      400,
+      380
+     ]
+    },
+    {
+     "id": "hol",
+     "tip": "antre",
+     "ad": "Hol",
+     "kutu": [
+      1318,
+      571,
+      2060,
+      687
+     ],
+     "yazili_cm": [
+      900,
+      140
+     ]
+    },
+    {
+     "id": "mutfak",
+     "tip": "mutfak",
+     "ad": "Mutfak",
+     "kutu": [
+      1318,
+      687,
+      1619,
+      958
+     ],
+     "yazili_cm": [
+      360,
+      340
+     ]
+    },
+    {
+     "id": "balkon",
+     "tip": "balkon",
+     "ad": "Balkon",
+     "kutu": [
+      1318,
+      958,
+      1619,
+      1078
+     ],
+     "yazili_cm": [
+      360,
+      140
+     ]
+    },
+    {
+     "id": "salon",
+     "tip": "salon",
+     "ad": "Salon",
+     "kutu": [
+      1619,
+      687,
+      2060,
+      1078
+     ],
+     "yazili_cm": [
+      540,
+      480
+     ]
+    }
+   ],
+   "giris_kapisi": {
+    "oda": "hol",
+    "duvar": "sol",
+    "merkez_px": 628,
+    "genislik_px": 73,
+    "mentese": "sag"
+   },
+   "kapilar": [
+    {
+     "oda": "banyo",
+     "duvar": "alt",
+     "merkez_px": 1437,
+     "genislik_px": 63,
+     "mentese": "sag"
+    },
+    {
+     "oda": "cocuk",
+     "duvar": "alt",
+     "merkez_px": 1538,
+     "genislik_px": 67,
+     "mentese": "sol"
+    },
+    {
+     "oda": "yatak",
+     "duvar": "alt",
+     "merkez_px": 1784,
+     "genislik_px": 66,
+     "mentese": "sol"
+    },
+    {
+     "oda": "mutfak",
+     "duvar": "ust",
+     "merkez_px": 1565,
+     "genislik_px": 67,
+     "mentese": "sag"
+    },
+    {
+     "oda": "mutfak",
+     "duvar": "alt",
+     "merkez_px": 1543,
+     "genislik_px": 64,
+     "mentese": "sag"
+    },
+    {
+     "oda": "salon",
+     "duvar": "ust",
+     "merkez_px": 1675,
+     "genislik_px": 67,
+     "mentese": "sol"
+    },
+    {
+     "oda": "salon",
+     "duvar": "sol",
+     "merkez_px": 1013,
+     "genislik_px": 62,
+     "mentese": "sol"
+    }
+   ],
+   "pencereler": [
+    {
+     "oda": "banyo",
+     "duvar": "ust",
+     "merkez_px": 1404,
+     "genislik_px": 64
+    },
+    {
+     "oda": "cocuk",
+     "duvar": "ust",
+     "merkez_px": 1607,
+     "genislik_px": 118
+    },
+    {
+     "oda": "yatak",
+     "duvar": "ust",
+     "merkez_px": 1885,
+     "genislik_px": 146
+    },
+    {
+     "oda": "hol",
+     "duvar": "sag",
+     "merkez_px": 628,
+     "genislik_px": 62
+    },
+    {
+     "oda": "salon",
+     "duvar": "alt",
+     "merkez_px": 1834,
+     "genislik_px": 221
+    },
+    {
+     "oda": "mutfak",
+     "duvar": "alt",
+     "merkez_px": 1432,
+     "genislik_px": 108
+    }
+   ]
+  }
+ }
+}
