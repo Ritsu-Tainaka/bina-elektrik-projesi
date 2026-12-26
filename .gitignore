@@ -7,6 +7,10 @@ refs/
 *.pdf
 *.dxf
 *.dwg
+
+# İstisna: README'deki seçilmiş örnek görseller
+!docs/*.png
+
 __pycache__/
 *.pyc
 

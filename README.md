@@ -24,6 +24,57 @@ Bir ev krokisi verirsiniz ya da yalnızca oda bilgisini yazarsınız ("3+1, 2 ba
 
 Çizim bitince 26 maddelik bir denetim çalışır. Denetim; ölçeği, kapı önlerini, kopuk hatları, kablo ve sigorta uyumunu, eksik kamera veya dedektörü DXF dosyasının kendisinden kontrol eder.
 
+## Örnek çıktı
+
+Aşağıdakiler gerçek çıktıdır: yalnızca *"3+1, 2 banyo, 4 kat, katta 2 daire"* bilgisinden üretildi. [Komut satırı](#komut-satırından) bölümündeki komutlar aynı projeyi yeniden çizer.
+
+**Kuvvetli akım planı:** aydınlatma (yeşil), priz ve cihaz hatları (kırmızı), ortak alan (mor)
+
+![Zemin kat kuvvetli akım planı: iki daire, merdiven, asansör, lamba, anahtar ve priz hatları](docs/kuvvetli-akim-plani.png)
+
+**Zayıf akım, yangın ihbar ve kamera planı**
+
+![Zemin kat zayıf akım planı: dört köşede kamera, dedektörler, siren, diafon, TV ve internet hatları](docs/zayif-akim-yangin-kamera-plani.png)
+
+**Kolon şeması:** her daireye ayrı sayaç ve kolon
+
+![Kuvvetli akım kolon şeması: yapı bağlantı kutusu, ana sayaç panosu, sekiz daire, müşterek ve asansör panosu](docs/kolon-semasi.png)
+
+<details>
+<summary><b>Aynı projenin denetim sonucu (26/26)</b></summary>
+
+```text
+=== DENETİM: 26/26 GEÇTİ ===
+[GEÇTİ] 01 DXF bütünlüğü -> audit hatasız
+[GEÇTİ] 02 Pafta ölçeği gerçekten 1:50 -> 14 pafta, A1
+[GEÇTİ] 03 Yazı boyu (≥2,5 mm; sembol içi ≥1,8 mm) -> tüm yazılar okunur boyda
+[GEÇTİ] 04 Yazılar çakışmıyor, çerçeveden taşmıyor -> çakışma yok
+[GEÇTİ] 05 Kapı, pencere ve merdiven önü açık -> hiçbir sembol açıklıkta değil, daire kapıları sahanlığa açılıyor
+[GEÇTİ] 06 Anahtar ve zil kapı kolu tarafında -> menteşeler çizimdeki yaydan okundu
+[GEÇTİ] 07 Islak hacim (etanş, dış anahtar) -> uygun
+[GEÇTİ] 08 Panolar kapı/merdiven/asansör/şaft dışında, daire panosu girişte -> uygun
+[GEÇTİ] 09 Her sembol şafta kadar bağlı, sorti sayıları tutuyor -> kopuk hat yok
+[GEÇTİ] 10 Semboller bina içinde, üst üste değil, etiketler tam -> uygun
+[GEÇTİ] 11 Asansör kuyusundan başka hat geçmiyor -> uygun
+[GEÇTİ] 12 Her daireye ayrı kolon ve sayaç -> 10 kolon, 10 sayaç
+[GEÇTİ] 13 Gerilim düşümü, çizilen boyla (≤%1,5; motor ≤%3) -> en yüksek D6 L9: %1.402
+[GEÇTİ] 14 Sorti sınırı, asgari kesit, 3 müstakil linye (Md. 52) -> aydınlatma ≤9 / priz ≤7; linye ≥2,5 mm²
+[GEÇTİ] 15 Kablo ve kesici uyumu (Ib ≤ In ≤ Iz) -> tüm linye ve kolonlar
+[GEÇTİ] 16 Faz sayısı (Md. 22) ve denge -> dengesizlik %9.19
+[GEÇTİ] 17 Kaçak akım koruma (300 mA / 30 mA, In uyumu) -> 4×80A 300mA S tipi
+[GEÇTİ] 18 Kısa devre ve dolaylı dokunma -> I"k3 6.68 kA, en küçük Ik1 299 A (varsayım şebeke)
+[GEÇTİ] 19 Temel topraklama çizildi, Rt ≤ 5 Ω -> çizimden Rt = 2.47 Ω
+[GEÇTİ] 20 Aydınlatma hedefi, çizilen LED armatürle -> en sınırda cati Birim A/salon: hedefin %100'i
+[GEÇTİ] 21 Dört dış köşede kamera ve hattı -> 5 kamera, kayıt cihazı girişte
+[GEÇTİ] 22 Yangın ihbar: panel, siren, buton, dedektör -> her katta tam, daire içlerinde 34 dedektör (tip kat bir kez sayıldı)
+[GEÇTİ] 23 Kolon şemalarında kutular doğru katta, hatlar ulaşıyor -> 8 daire, en üst kat ÇATI KATI
+[GEÇTİ] 24 Asansör: pano, kuvvet ve zayıf akım tesisatı -> 7.5 kW, C25
+[GEÇTİ] 25 Malzeme listesi çizimle aynı -> 69 kalem, 703 sembol sayıldı
+[GEÇTİ] 26 Zorunlu paftalar ve içerik tam -> 14 pafta
+```
+
+</details>
+
 ## Kurulum
 
 Python 3.10 veya üstü gerekir.
@@ -112,7 +163,7 @@ Hepsi `cikti/` klasörüne yazılır:
 - `onizleme/`: pafta resimleri ve denetim raporu
 - `kroki/`: tasarlanan kat planları
 
-`cikti/`, `refs/` ve bütün resim, PDF ve çizim dosyaları `.gitignore` ile depo dışında tutulur.
+`cikti/`, `refs/` ve bütün resim, PDF ve çizim dosyaları `.gitignore` ile depo dışında tutulur; tek istisna `docs/` içindeki örnek görsellerdir.
 
 ## Klasörler
 
@@ -121,6 +172,7 @@ Hepsi `cikti/` klasörüne yazılır:
 | `bina-elektrik-projesi/` | Skill: yönergeler, betikler, örnek girdiler, yönetmelik notları |
 | `testler/` | Örnek binalar ve test betikleri |
 | `araclar/` | Zip ve kurulum paketini üreten betik |
+| `docs/` | README'deki örnek görseller |
 
 ## Testler
 
